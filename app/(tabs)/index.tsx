@@ -32,6 +32,7 @@ const terrains = [
     isOpen: true,
   },
 ];
+
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
   return (
