@@ -1,98 +1,78 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { ThemedText } from "@/components/themed-text";
+import TrackCard from "@/components/trackCard";
+import React from "react";
+import {
+  ScrollView,
+  TouchableOpacity,
+  useColorScheme,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Image } from "expo-image";
+import { Colors } from "@/constants/theme";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
-
+const terrains = [
+  {
+    id: "1",
+    name: "Circuit de la vilaine",
+    city: "Thiembronne",
+    isOpen: false,
+  },
+  {
+    id: "2",
+    name: "Circuit de moto cross d'Isbergues",
+    city: "Isbergues",
+    isOpen: false,
+  },
+  {
+    id: "3",
+    name: "Moto cross Clarques",
+    city: "Clarques",
+    lastVisited: "il y a 1 semaine",
+    isOpen: true,
+  },
+];
 export default function HomeScreen() {
+  const colorScheme = useColorScheme();
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
+    <SafeAreaView edges={['top']} className="flex-1 bg-black text-white">
+      <ScrollView className="flex-1">
+        <View className="flex-row justify-between items-center mt-6 mb-6 px-5">
+          <View>
+            <ThemedText className="text-white" type="title">
+              Bonjour, Arthur 👋
+            </ThemedText>
+            <ThemedText className="text-white" type="subtitle">
+              Où tu roules aujourdhui ?
+            </ThemedText>
+          </View>
+        </View>
         <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+          source={require("@/assets/images/moto1.jpg")}
+          style={{ width: "100%", height: 300 }}
+          contentFit="cover"
+          className="mb-6"
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+        <View className="px-5">
+          <TouchableOpacity
+            style={{
+              backgroundColor: Colors[colorScheme ?? "light"].tabIconSelected,
+            }}
+            className="rounded-2xl mt-12 py-4 flex-row justify-center items-center gap-2 mb-7"
+          >
+            <ThemedText className="text-white font-medium text-base">
+              Trouver un terrain
+            </ThemedText>
+          </TouchableOpacity>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+          <ThemedText className="text-white font-medium text-base mb-3">
+            Nos recommendations pour vous
+          </ThemedText>
+          {terrains.map((terrain) => (
+            <TrackCard key={terrain.id} terrain={terrain} />
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
