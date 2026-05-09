@@ -1,4 +1,4 @@
-import MapView, { PROVIDER_DEFAULT, UserLocationChangeEvent } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_DEFAULT, UserLocationChangeEvent } from 'react-native-maps';
 import { Platform, View, TouchableOpacity, StyleSheet } from 'react-native';
 import * as Location from 'expo-location';
 import { useState, useEffect, useRef } from 'react';
@@ -12,6 +12,11 @@ export default function Explore() {
     latitudeDelta: number;
     longitudeDelta: number;
   } | null>(null);
+
+  const terrains = [
+    { id: 1, title: "Lieu A", adress: "37 rue bonte pollet, Lille, France" },
+    { id: 2, title: "Lieu B", adress: "456 Avenue des Champs-Élysées, Paris, France" },
+  ];
 
   useEffect(() => {
     (async () => {
@@ -30,7 +35,6 @@ export default function Explore() {
   const onUserLocationChange = (e: UserLocationChangeEvent) => {
     const { coordinate } = e.nativeEvent;
     if (!coordinate) return;
-    // Met à jour le heading de la caméra sans recentrer
     mapRef.current?.animateCamera({
       heading: coordinate.heading ?? 0,
     }, { duration: 300 });
@@ -45,6 +49,23 @@ export default function Explore() {
       longitudeDelta: 0.01,
     }, 500);
   };
+
+  async function convertAddressToCoordinates(address: string) {
+    try {
+      const result = await Location.geocodeAsync(address);
+
+    if (result.length > 0) {
+      const { latitude, longitude } = result[0];
+      console.log(`Lat: ${latitude}, Lon: ${longitude}`);
+      return { latitude, longitude };
+    } else {
+      console.log("Aucun résultat trouvé pour cette adresse");
+    }
+    } catch (error) {
+      console.error('Erreur lors de la conversion de l\'adresse:', error);
+      throw error;
+    }
+  }
 
   return (
     <View style={{ flex: 1 }}>
@@ -62,7 +83,17 @@ export default function Explore() {
         showsCompass
         userInterfaceStyle="dark"
         onUserLocationChange={onUserLocationChange}
-      />
+      >
+        {terrains.map((terrain) => (
+          <Marker
+            key={terrain.id}
+            coordinate={{ latitude: convertAddressToCoordinates(terrain.adress).latitude, longitude: convertAddressToCoordinates(terrain.adress).longitude }}
+            title={terrain.title}
+            description="Une petite description ici"
+          />
+        ))}
+      </MapView>
+      
       <TouchableOpacity style={styles.recenterBtn} onPress={recenter}>
         <IconSymbol name="location.fill" size={20} color="#007AFF" />
       </TouchableOpacity>

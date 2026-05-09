@@ -1,4 +1,10 @@
-import { View, TouchableOpacity, LayoutChangeEvent, StyleSheet } from "react-native";
+import {
+  View,
+  TouchableOpacity,
+  LayoutChangeEvent,
+  StyleSheet,
+  useColorScheme,
+} from "react-native";
 import { ThemedText } from "./themed-text";
 import React, { useEffect, useState } from "react";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -7,8 +13,13 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { DAYS_FR } from "@/utils/dateUtils";
+import { Colors } from "@/constants/theme";
+
 
 export default function TrackCard({ terrain }: { terrain: any }) {
+  const colorScheme = useColorScheme();
+
   const [isExpanded, setExpanded] = useState(false);
   const [contentHeight, setContentHeight] = useState(0);
   const animatedHeight = useSharedValue(0);
@@ -51,17 +62,19 @@ export default function TrackCard({ terrain }: { terrain: any }) {
             className="text-white text-sm font-medium"
             numberOfLines={1}
           >
-            {terrain.name}
+            {terrain.title}
           </ThemedText>
           <ThemedText className="text-gray-500 text-xs mt-0.5">
-            {terrain.city}
+            {terrain.address.length > 25 && !isExpanded
+              ? terrain.address.substring(0, 25) + "..."
+              : terrain.address}
           </ThemedText>
         </View>
 
         <ThemedText
-          className={`text-xs mr-2 ${terrain.isOpen ? "text-[#5cb85c]" : "text-[#d85a30]"}`}
+          className={`text-xs mr-2 py-1 px-2 rounded-lg ${terrain.open ? "text-[#5cb85c] border font-semibold bg-green-200/10 border-1 border-[#5cb85c]/30" : "text-[#d85a30] border font-semibold bg-red-500/10 border-1 border-[#d85a30]/30"}`}
         >
-          {terrain.isOpen ? "Ouvert" : "Fermé"}
+          {terrain.open ? "Ouvert" : "Fermé"}
         </ThemedText>
 
         <TouchableOpacity onPress={toggle} hitSlop={8}>
@@ -84,58 +97,38 @@ export default function TrackCard({ terrain }: { terrain: any }) {
           >
             Horraires :
           </ThemedText>
+          {terrain.schedules.length === 0 && (
+            <ThemedText
+              className="text-gray-500 text-sm"
+              lightColor="#888"
+              darkColor="#888"
+            >
+              Aucun horaire disponible
+            </ThemedText>
+          )}
           <View style={styles.container}>
-            <ThemedText
-              className="text-white text-xs"
-              lightColor="#F0F0F0F0"
-              darkColor="#F0F0F0F0"
-            >
-              Lundi : 9h - 18h 
-             
-            </ThemedText>
-            <ThemedText
-              className="text-white text-xs"
-              lightColor="#F0F0F0F0"
-              darkColor="#F0F0F0F0"
-            >
-              Mardi : 9h - 18h
-            </ThemedText>
-            <ThemedText
-              className="text-white text-xs"
-              lightColor="#F0F0F0F0"
-              darkColor="#F0F0F0F0"
-            >
-              Mercredi : 9h - 18h
-            </ThemedText>
-            <ThemedText
-              className="text-white text-xs"
-              lightColor="#F0F0F0F0"
-              darkColor="#F0F0F0F0"
-            >
-              Jeudi : 9h - 18h
-            </ThemedText>
-            <ThemedText
-              className="text-white text-xs"
-              lightColor="#F0F0F0F0"
-              darkColor="#F0F0F0F0"
-            >
-              Vendredi : 9h - 18h
-            </ThemedText>
-            <ThemedText
-              className="text-white text-xs"
-              lightColor="#F0F0F0F0"
-              darkColor="#F0F0F0F0"
-            >
-              Samedi : 9h - 18h
-            </ThemedText>
-            <ThemedText
-              className="text-white text-xs"
-              lightColor="#F0F0F0F0"
-              darkColor="#F0F0F0F0"
-            >
-              Dimanche : Fermé
-            </ThemedText>
+            {terrain.schedules.map((schedule: any) => (
+              <ThemedText
+                key={schedule.id}
+                className="text-white text-xs"
+                lightColor="#F0F0F0F0"
+                darkColor="#F0F0F0F0"
+              >
+                {DAYS_FR[schedule.dayOfWeek]} : {schedule.openingTime} -{" "}
+                {schedule.closingTime}
+              </ThemedText>
+            ))}
           </View>
+          <TouchableOpacity
+            style={{
+              backgroundColor: Colors[colorScheme ?? "light"].tabIconSelected,
+            }}
+            className="rounded-2xl mt-6 py-4 flex-row justify-center items-center gap-2 mb-"
+          >
+            <ThemedText className="text-white font-medium text-base">
+              Voir sur la carte
+            </ThemedText>
+          </TouchableOpacity>
         </View>
       </Animated.View>
     </View>
@@ -144,8 +137,8 @@ export default function TrackCard({ terrain }: { terrain: any }) {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    justifyContent : 'flex-start'
+    flexDirection: "column",
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
   },
 });
