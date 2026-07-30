@@ -1,10 +1,14 @@
-import MapView, { Marker, PROVIDER_DEFAULT, UserLocationChangeEvent } from 'react-native-maps';
-import { Platform, View, TouchableOpacity, StyleSheet } from 'react-native';
-import * as Location from 'expo-location';
-import { useState, useEffect, useRef } from 'react';
 import { IconSymbol } from '@/components/ui/icon-symbol';
+import { ApiResource } from '@/service/ApiResource';
+import { Track } from '@/types/Track';
+import * as Location from 'expo-location';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import MapView, { Marker, PROVIDER_DEFAULT, UserLocationChangeEvent } from 'react-native-maps';
+
 
 export default function Explore() {
+  const api = new ApiResource();
   const mapRef = useRef<MapView>(null);
   const [initialRegion, setInitialRegion] = useState<{
     latitude: number;
@@ -12,16 +16,32 @@ export default function Explore() {
     latitudeDelta: number;
     longitudeDelta: number;
   } | null>(null);
+  const [terrains, setTerrains] = useState<Track[]>([]);
 
-  const terrains = [
-    { id: 1, title: "Lieu A", adress: "37 rue bonte pollet, Lille, France" },
-    { id: 2, title: "Lieu B", adress: "456 Avenue des Champs-Élysées, Paris, France" },
-  ];
+  useEffect(() => {
+    fetchTerrains();
+  }, []);
+
+  const fetchTerrains = async () => {
+    const data = await api.get("api/tracks");
+    const tracks = data as Track[];
+
+    const tracksWithCoords = await Promise.all(
+      tracks.map(async (track) => {
+        const coords = await convertAddressToCoordinates(track.address as string);
+        if (!coords) return null;
+        return { ...track, ...coords };
+      })
+    );
+
+    setTerrains(tracksWithCoords.filter(Boolean) as Track[]);
+  };
 
   useEffect(() => {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') return;
+
       const loc = await Location.getCurrentPositionAsync({});
       setInitialRegion({
         latitude: loc.coords.latitude,
@@ -35,9 +55,7 @@ export default function Explore() {
   const onUserLocationChange = (e: UserLocationChangeEvent) => {
     const { coordinate } = e.nativeEvent;
     if (!coordinate) return;
-    mapRef.current?.animateCamera({
-      heading: coordinate.heading ?? 0,
-    }, { duration: 300 });
+    mapRef.current?.animateCamera({ heading: coordinate.heading ?? 0 }, { duration: 300 });
   };
 
   const recenter = async () => {
@@ -53,17 +71,16 @@ export default function Explore() {
   async function convertAddressToCoordinates(address: string) {
     try {
       const result = await Location.geocodeAsync(address);
-
-    if (result.length > 0) {
-      const { latitude, longitude } = result[0];
-      console.log(`Lat: ${latitude}, Lon: ${longitude}`);
-      return { latitude, longitude };
-    } else {
-      console.log("Aucun résultat trouvé pour cette adresse");
-    }
+      if (result.length > 0) {
+        const { latitude, longitude } = result[0];
+        return { latitude, longitude };
+      } else {
+        console.log("Aucun résultat trouvé pour:", address);
+        return null;
+      }
     } catch (error) {
-      console.error('Erreur lors de la conversion de l\'adresse:', error);
-      throw error;
+      console.error("Erreur de géocodage:", error);
+      return null;
     }
   }
 
@@ -86,14 +103,14 @@ export default function Explore() {
       >
         {terrains.map((terrain) => (
           <Marker
-            key={terrain.id}
-            coordinate={{ latitude: convertAddressToCoordinates(terrain.adress).latitude, longitude: convertAddressToCoordinates(terrain.adress).longitude }}
-            title={terrain.title}
+            key={terrain.id as number}
+            coordinate={{ latitude: terrain.latitude ? terrain.latitude : 0, longitude: terrain.longitude ? terrain.longitude : 0 }}
+            title={terrain.title as string}
             description="Une petite description ici"
           />
         ))}
       </MapView>
-      
+
       <TouchableOpacity style={styles.recenterBtn} onPress={recenter}>
         <IconSymbol name="location.fill" size={20} color="#007AFF" />
       </TouchableOpacity>
