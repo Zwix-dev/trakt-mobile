@@ -1,24 +1,21 @@
-import { ThemedText } from "@/components/themed-text";
-import TrackCard from "@/components/trackCard";
-import React, { useEffect, useRef, useState } from "react";
-import {
-  ScrollView,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-  Switch,
-  TextInput,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Image } from "expo-image";
-import { Colors } from "@/constants/theme";
-import { ApiResource } from "@/service/ApiResource";
-import Feather from "@expo/vector-icons/Feather";
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import SortBottomSheet, {
   SortBottomSheetRef,
 } from "@/components/sort-bottom-sheet";
+import { ThemedText } from "@/components/themed-text";
+import TrackCard from "@/components/trackCard";
+import { ApiResource } from "@/service/ApiResource";
+import Feather from "@expo/vector-icons/Feather";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { Image } from "expo-image";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  useColorScheme,
+  View
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const api = new ApiResource();
 
@@ -34,21 +31,21 @@ export default function HomeScreen() {
   }, []);
 
   const fetchTerrainsSorted = async (s: string) => {
-    const data = await api.get("tracks?sort=" + s);
+    const data = await api.get("api/tracks?sort=" + s);
     setSortValue(s);
     setTerrains(data as any);
   }
 
   const fetchTerrains = async () => {
-    const data = await api.get("tracks");
+    const data = await api.get("api/tracks");
     setTerrains(data as any);
   };
 
   const handleToggle = async (value: boolean) => {
     setOpen(value);
     const response = value
-      ? await api.get("tracks?opened=true")
-      : await api.get("tracks");
+      ? await api.get("api/tracks?opened=true")
+      : await api.get("api/tracks");
 
     setTerrains(response as any);
   };
